@@ -18,7 +18,7 @@ export function Thread() {
 
 export function Rise({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-70px" }} transition={{ duration: 0.7, delay, ease: EASE }}>
+    <motion.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.7, delay, ease: EASE }}>
       {children}
     </motion.div>
   );
@@ -53,7 +53,7 @@ export function Stamp({ children, delay = 0, tilt = -7 }: { children: React.Reac
       className="inline-block rounded-md border-[3px] border-double border-marigold px-3 py-1 font-mono text-xs font-bold tracking-[0.2em] text-marigold uppercase"
       initial={{ opacity: 0, scale: 2.2, rotate: tilt - 14 }}
       whileInView={{ opacity: 1, scale: 1, rotate: tilt }}
-      viewport={{ once: true, margin: "-80px" }}
+      viewport={{ once: false, amount: 0.6 }}
       transition={{ type: "spring", stiffness: 420, damping: 16, delay }}
     >
       {children}
@@ -89,7 +89,7 @@ export function Week() {
                   style={{ background: color }}
                   initial={{ opacity: 0, y: -26, rotate: -6 }}
                   whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
+                  viewport={{ once: false, amount: 0.3 }}
                   transition={{ type: "spring", stiffness: 300, damping: 17, delay }}
                 >
                   {label}
@@ -113,7 +113,7 @@ export function Strike({ children, delay = 0 }: { children: React.ReactNode; del
         className="absolute top-[54%] -right-1 -left-1 h-[3px] origin-left rounded-full bg-marigold"
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, margin: "-90px" }}
+        viewport={{ once: false, amount: 0.8 }}
         transition={{ duration: 0.55, delay, ease: EASE }}
       />
     </span>
@@ -125,7 +125,7 @@ export function Tick({ delay = 0 }: { delay?: number }) {
   return (
     <svg viewBox="0 0 24 24" className="mt-1 size-5 shrink-0" aria-hidden>
       <circle cx="12" cy="12" r="11" fill="#1d7a58" />
-      <motion.path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: "-90px" }} transition={{ duration: 0.4, delay, ease: EASE }} />
+      <motion.path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: false, amount: 0.8 }} transition={{ duration: 0.4, delay, ease: EASE }} />
     </svg>
   );
 }
