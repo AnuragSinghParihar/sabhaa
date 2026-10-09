@@ -171,14 +171,14 @@ export function Wizard() {
           {step === 2 && (
             <>
               <h1 className="text-3xl font-extrabold">Where can people find you?</h1>
-              <p className="mt-2 text-sm text-soft">The council reads your website to learn your facts, colours and contact details. Social links are optional.</p>
+              <p className="mt-2 text-sm text-soft">The council reads your website to learn your facts, colours and contact details. Instagram and LinkedIn are where your posts will go; Facebook and YouTube are optional.</p>
               <div className="mt-7 grid gap-4">
                 <label className="block text-xs font-semibold text-soft">Website
                   <input autoFocus value={c.website} onChange={(e) => set({ website: e.target.value })} placeholder="yourcompany.com" inputMode="url" className={FIELD} />
                 </label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {(["instagram", "linkedin", "facebook", "youtube"] as const).map((k) => (
-                    <label key={k} className="block text-xs font-semibold text-soft capitalize">{k}
+                    <label key={k} className="block text-xs font-semibold text-soft"><span className="capitalize">{k === "linkedin" ? "LinkedIn" : k === "youtube" ? "YouTube" : k}</span>{(k === "facebook" || k === "youtube") && <span className="ml-1.5 font-normal text-soft/70">(optional)</span>}
                       <input value={c.social[k]} onChange={(e) => set({ social: { ...c.social, [k]: e.target.value } })} placeholder={`${k}.com/yourpage`} className={FIELD} />
                     </label>
                   ))}
