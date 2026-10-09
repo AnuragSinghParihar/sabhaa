@@ -1,0 +1,76 @@
+"use client";
+
+import { ArrowRight, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+const FIELD = "mt-1.5 h-12 w-full rounded-xl border border-line bg-white/5 px-4 text-sm text-cream outline-none placeholder:text-mist/60 focus:border-marigold focus:ring-2 focus:ring-marigold/25";
+
+export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const signup = mode === "signup";
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (signup && password.length < 8) return setError("Use at least 8 characters for your password.");
+    const sb = supabase();
+    if (!sb) {
+      // No backend connected yet: let the founder click through the product flow.
+      sessionStorage.setItem("sabhaa.preview", JSON.stringify({ name, email }));
+      return router.push(signup ? "/onboarding" : "/app");
+    }
+    setBusy(true);
+    const { data, error } = signup
+      ? await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/onboarding` } })
+      : await sb.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) return setError(/invalid login/i.test(error.message) ? "That email and password don't match. Try again." : error.message);
+    if (signup && !data.session) return setNotice(`We sent a confirmation link to ${email}. Open it to continue.`);
+    router.push(signup ? "/onboarding" : "/app");
+  };
+
+  return (
+    <div>
+      <h1 className="text-3xl font-extrabold">{signup ? "Set up your council" : "Welcome back"}</h1>
+      <p className="mt-2 text-sm text-mist">{signup ? "Create your account. Next, we'll learn about your company." : "Log in to see what your council has prepared."}</p>
+
+      {notice ? (
+        <p className="mt-6 rounded-2xl border border-mint/40 bg-mint/10 p-4 text-sm text-mint">{notice}</p>
+      ) : (
+        <form onSubmit={submit} className="mt-7 space-y-4">
+          {signup && (
+            <label className="block text-xs font-semibold text-mist">Your name
+              <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your full name" className={FIELD} />
+            </label>
+          )}
+          <label className="block text-xs font-semibold text-mist">Work email
+            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" className={FIELD} />
+          </label>
+          <label className="block text-xs font-semibold text-mist">Password
+            <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "At least 8 characters" : "Your password"} className={FIELD} />
+          </label>
+          {error && <p role="alert" className="text-sm font-medium text-ember">{error}</p>}
+          <button disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-marigold font-bold text-ink transition-transform hover:scale-[1.01] disabled:opacity-60">
+            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+            {signup ? "Create account" : "Log in"} <ArrowRight className="size-4" />
+          </button>
+        </form>
+      )}
+
+      <p className="mt-6 text-sm text-mist">
+        {signup ? "Already have an account? " : "New to Sabhaa? "}
+        <Link href={signup ? "/login" : "/signup"} className="font-semibold text-marigold hover:underline">{signup ? "Log in" : "Create an account"}</Link>
+      </p>
+      {!supabase() && <p className="mt-6 rounded-xl border border-line bg-white/5 p-3 text-xs text-mist">Preview mode: accounts are not saved yet. Sign-up becomes real once Sabhaa&apos;s database is connected.</p>}
+    </div>
+  );
+}
