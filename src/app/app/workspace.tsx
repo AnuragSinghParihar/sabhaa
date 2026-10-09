@@ -3,11 +3,12 @@
 import { CalendarDays, CircleCheck, CircleDashed, Inbox, Palette, Plug, ShieldCheck, Users } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Seal } from "@/components/robot";
 import { MEMBERS } from "@/lib/members";
 import { Logo } from "@/components/logo";
 import type { Company } from "@/lib/company";
+import { authHeader, supabase } from "@/lib/supabase";
 
 const read = () => (typeof window === "undefined" ? null : localStorage.getItem("sabhaa.company"));
 const subscribe = (cb: () => void) => { window.addEventListener("storage", cb); return () => window.removeEventListener("storage", cb); };
@@ -15,7 +16,25 @@ const subscribe = (cb: () => void) => { window.addEventListener("storage", cb); 
 /** The company's own council room. In this first version it shows the saved brand kit and what happens next. */
 export function Workspace() {
   const raw = useSyncExternalStore(subscribe, read, () => null);
-  const c: Company | null = raw ? JSON.parse(raw) : null;
+  const local: Company | null = raw ? JSON.parse(raw) : null;
+  const [saved, setSaved] = useState<{ company: Company | null; email?: string; subscription?: { plan: string; status: string; current_period_end: string } } | null>(null);
+  const [checked, setChecked] = useState(false);
+
+  // When signed in, the database is the truth. The local copy only supplies logo previews.
+  useEffect(() => {
+    (async () => {
+      const headers = await authHeader();
+      if (headers.authorization) {
+        const res = await fetch("/api/company", { headers, cache: "no-store" });
+        if (res.ok) setSaved(await res.json());
+      }
+      setChecked(true);
+    })();
+  }, []);
+
+  const c: Company | null = saved?.company ? { ...saved.company, logo: local?.logo ?? "", logoTransparent: local?.logoTransparent ?? "" } : saved ? null : local;
+  const signOut = () => supabase()?.auth.signOut().finally(() => (window.location.href = "/login"));
+  if (!checked) return <main className="grid min-h-dvh place-items-center text-sm text-soft">Opening your council room…</main>;
 
   if (!c) {
     return (
@@ -48,7 +67,15 @@ export function Workspace() {
             )}
             <span className="truncate font-display font-bold">{c.name}</span>
           </span>
-          <span className="ml-auto rounded-full border border-line px-3 py-1 text-xs font-semibold text-soft">Preview · not saved to a server yet</span>
+          {saved?.company ? (
+            <span className="ml-auto flex items-center gap-3 text-xs text-soft">
+              <span className="hidden rounded-full border border-line px-3 py-1 font-semibold capitalize sm:inline">{saved.subscription?.plan} plan · {saved.subscription?.status}</span>
+              <span className="hidden md:inline">{saved.email}</span>
+              <button onClick={signOut} className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4">Log out</button>
+            </span>
+          ) : (
+            <span className="ml-auto rounded-full border border-line px-3 py-1 text-xs font-semibold text-soft">Preview · not saved to a server yet</span>
+          )}
         </div>
       </header>
 

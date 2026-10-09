@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
 import { Council } from "@/components/council";
-import { Headline, Rise, Stamp, Thread, Week } from "@/components/landing-motion";
+import { Headline, Rise, Stamp, Strike, Thread, Tick, Week } from "@/components/landing-motion";
 import { Logo } from "@/components/logo";
 import { Seal } from "@/components/robot";
 import { MEMBERS } from "@/lib/members";
@@ -83,6 +83,16 @@ const STEPS = [
   { title: "You approve, it goes out", body: "Swipe to approve on your phone. Approved posts are published at the scheduled time. Reject one and the council remembers why.", art: ApproveVignette },
 ];
 
+const NO_LONGER = ["A social media manager", "A graphic designer", "A copywriter in two languages", "A video editor for Reels", "An agency retainer", "Reminders to post something"];
+const INSTEAD = [
+  ["No team to hire", "The council plans, writes, designs and checks. You don't recruit, train or manage anyone."],
+  ["No design skills needed", "Posters and Reels come out in your colours, with your logo, in three sizes."],
+  ["Posts go out every week", "Even in your busiest season, the week is planned and waiting for your approval."],
+  ["Your customers' language", "English plus an Indian language, written the way people actually speak."],
+  ["You stay in charge", "Nothing is published without your yes. Approve or reject from your phone."],
+  ["It learns your taste", "Reject a post with a reason and the council remembers it for next time."],
+];
+
 const GATES = [
   ["Rules", "Banned claims, missing terms lines and unconfirmed prices are caught by code."],
   ["Layout", "Every design is measured in three sizes. Overlapping or cut-off text never reaches you."],
@@ -119,7 +129,7 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <section className="mx-auto max-w-6xl px-5 pt-14 sm:pt-20">
-          <Rise><p className="overline"><span lang="hi" className="mr-2 text-sm tracking-normal normal-case">सभा</span>noun · a council that meets to decide</p></Rise>
+          <Rise><p className="eyebrow"><span lang="hi" className="mr-2 text-sm tracking-normal normal-case">सभा</span>noun · a council that meets to decide</p></Rise>
           <div className="mt-5 max-w-4xl"><Headline lead="Your marketing council is" mark="in session." /></div>
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <Rise delay={0.5}>
@@ -156,7 +166,7 @@ export default function Landing() {
 
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
-          <Rise><p className="overline">How it works</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Set it up once. <span className="italic">Approve</span> from your phone after that.</h2></Rise>
+          <Rise><p className="eyebrow">How it works</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Set it up once. <span className="italic">Approve</span> from your phone after that.</h2></Rise>
           <ol className="mt-12 border-t border-ink">
             {STEPS.map((s, i) => (
               <Rise key={s.title} delay={0.05}>
@@ -170,17 +180,43 @@ export default function Landing() {
           </ol>
         </section>
 
+        {/* Benefits */}
+        <section className="mx-auto max-w-6xl px-5 pb-24">
+          <Rise><p className="eyebrow">Why Sabhaa</p><h2 className="mt-3 max-w-3xl text-4xl sm:text-5xl">A marketing department, <span className="italic">without the department.</span></h2></Rise>
+          <div className="mt-12 grid gap-10 border-t border-ink pt-8 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <p className="eyebrow">What you no longer need</p>
+              <ul className="mt-5 space-y-3 font-display text-2xl text-soft sm:text-3xl">
+                {NO_LONGER.map((t, i) => <li key={t}><Strike delay={0.1 + i * 0.12}>{t}</Strike></li>)}
+              </ul>
+            </div>
+            <div>
+              <p className="eyebrow">What you get instead</p>
+              <ul className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                {INSTEAD.map(([t, b], i) => (
+                  <Rise key={t} delay={0.05 + (i % 2) * 0.08}>
+                    <li className="flex gap-3">
+                      <Tick delay={0.2 + i * 0.1} />
+                      <div><h3 className="font-sans text-base font-semibold tracking-normal">{t}</h3><p className="mt-1 text-sm leading-relaxed text-soft">{b}</p></div>
+                    </li>
+                  </Rise>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* Roll call */}
         <section id="council" className="scroll-mt-20 border-y border-line bg-paper-2 py-24">
           <div className="mx-auto max-w-6xl px-5">
-            <Rise><p className="overline">Roll call</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Twelve members. <span className="italic">One job each.</span></h2></Rise>
+            <Rise><p className="eyebrow">Roll call</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Twelve members. <span className="italic">One job each.</span></h2></Rise>
             <ul className="mt-12 grid gap-x-12 border-t border-ink md:grid-cols-2">
               {MEMBERS.map((m, i) => (
                 <Rise key={m.id} delay={(i % 2) * 0.06}>
                   <li className="group flex items-center gap-4 border-b border-line py-4 transition-[padding] duration-300 hover:pl-3">
                     <span className="transition-transform duration-500 group-hover:rotate-[20deg]"><Seal who={m.id} size={52} /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-baseline gap-2"><span className="font-display text-xl">{m.name}</span><span className="overline">{m.role}</span></p>
+                      <p className="flex items-baseline gap-2"><span className="font-display text-xl">{m.name}</span><span className="eyebrow">{m.role}</span></p>
                       <p className="text-sm text-soft">{m.does}</p>
                     </div>
                     <span className="font-mono text-xs text-soft/60">{String(i + 1).padStart(2, "0")}</span>
@@ -194,7 +230,7 @@ export default function Landing() {
         {/* Gates */}
         <section className="bg-ink py-24 text-paper">
           <div className="mx-auto max-w-6xl px-5">
-            <Rise><p className="overline text-paper/50!">Four checks</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Nothing goes out unless it <span className="text-marigold italic">passes.</span></h2>
+            <Rise><p className="eyebrow text-paper/50!">Four checks</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Nothing goes out unless it <span className="text-marigold italic">passes.</span></h2>
               <p className="mt-4 max-w-xl text-paper/65">Writing quickly is the easy part. Being trusted with your name is the hard part, so every post is stamped four times before it can be published.</p></Rise>
             <div className="mt-12 grid gap-px bg-paper/15 sm:grid-cols-2 lg:grid-cols-4">
               {GATES.map(([t, b], i) => (
@@ -209,7 +245,7 @@ export default function Landing() {
 
         {/* A week */}
         <section className="mx-auto max-w-6xl px-5 py-24">
-          <Rise><p className="overline">A week with Sabhaa</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Monday&apos;s meeting fills <span className="italic">the whole week.</span></h2></Rise>
+          <Rise><p className="eyebrow">A week with Sabhaa</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Monday&apos;s meeting fills <span className="italic">the whole week.</span></h2></Rise>
           <Rise delay={0.1} className="mt-10"><Week /></Rise>
           <p className="mt-3 text-xs text-soft">Illustration of a planned week.</p>
         </section>
@@ -217,7 +253,7 @@ export default function Landing() {
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-20 border-t border-line bg-paper-2 py-24">
           <div className="mx-auto max-w-6xl px-5">
-            <Rise><p className="overline">Pricing</p><h2 className="mt-3 text-4xl sm:text-5xl">Simple, <span className="italic">monthly.</span></h2><p className="mt-3 text-sm text-soft">Proposed launch prices, per month, before GST.</p></Rise>
+            <Rise><p className="eyebrow">Pricing</p><h2 className="mt-3 text-4xl sm:text-5xl">Simple, <span className="italic">monthly.</span></h2><p className="mt-3 text-sm text-soft">Proposed launch prices, per month, before GST.</p></Rise>
             <div className="mt-12 grid gap-5 lg:grid-cols-3">
               {PLANS.map((p, i) => {
                 const hot = "popular" in p;
@@ -265,12 +301,45 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="overflow-hidden border-t border-ink">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-6 text-sm text-soft">
-          <span>© 2026 Sabhaa</span><span>Made in Indore, India</span>
-          <span className="ml-auto flex gap-6"><Link href="/login" className="hover:text-ink">Log in</Link><Link href="/signup" className="hover:text-ink">Sign up</Link></span>
+      <footer className="relative overflow-hidden bg-ink text-paper">
+        <div className="mx-auto max-w-6xl px-5 pt-16">
+          <div className="grid gap-10 border-b border-paper/15 pb-12 lg:grid-cols-[1.3fr_0.7fr_0.7fr_0.9fr]">
+            <div>
+              <Logo tone="light" size={34} hindi />
+              <p className="mt-5 max-w-xs font-display text-2xl leading-snug italic text-paper/80">A marketing department, without the department.</p>
+            </div>
+            <nav aria-label="Product">
+              <p className="font-mono text-[11px] tracking-[0.16em] text-paper/45 uppercase">Product</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
+                {[["#how", "How it works"], ["#council", "The council"], ["#pricing", "Pricing"]].map(([h, l]) => <li key={h}><a href={h} className="transition-colors hover:text-marigold">{l}</a></li>)}
+              </ul>
+            </nav>
+            <nav aria-label="Account">
+              <p className="font-mono text-[11px] tracking-[0.16em] text-paper/45 uppercase">Account</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
+                <li><Link href="/login" className="transition-colors hover:text-marigold">Log in</Link></li>
+                <li><Link href="/signup" className="transition-colors hover:text-marigold">Create an account</Link></li>
+              </ul>
+            </nav>
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.16em] text-paper/45 uppercase">Start</p>
+              <p className="mt-4 text-sm text-paper/75">Set-up takes about five minutes.</p>
+              <Link href="/signup" className="group mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-marigold px-5 text-sm font-semibold text-ink">Set up your council <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 py-6 text-xs text-paper/50">
+            <span>© 2026 Sabhaa. All rights reserved.</span>
+            <span lang="hi" className="text-sm">सभा · जहाँ फ़ैसले मिलकर होते हैं</span>
+          </div>
         </div>
-        <p aria-hidden className="-mb-[0.22em] text-center font-display text-[24vw] leading-none tracking-tighter text-ink/[0.07] select-none">sabhaa</p>
+        {/* the wordmark, with the thread running under it to its knot */}
+        <div aria-hidden className="relative mx-auto max-w-6xl px-5 pb-10 select-none">
+          <p className="text-center font-display text-[19vw] leading-[0.82] tracking-tighter text-paper/[0.09] lg:text-[15.5rem]">sabhaa</p>
+          <svg className="absolute inset-x-5 bottom-6 h-8 w-[calc(100%-2.5rem)]" viewBox="0 0 1000 30" preserveAspectRatio="none">
+            <path d="M0 18 C 160 2, 300 30, 480 14 S 800 4, 985 16" fill="none" stroke="#f5a300" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <circle cx="988" cy="16" r="6" fill="#d2452a" />
+          </svg>
+        </div>
       </footer>
     </div>
   );

@@ -78,7 +78,7 @@ export function Week() {
     <div className="grid grid-cols-7 border-t border-l border-line">
       {WEEK.map((d) => (
         <div key={d.day} className="min-h-[150px] border-r border-b border-line p-2 sm:p-3">
-          <p className="overline">{d.day}</p>
+          <p className="eyebrow">{d.day}</p>
           <div className="mt-2 space-y-1.5">
             {d.items.map(([label, color]) => {
               const delay = 0.15 + n++ * 0.12;
@@ -100,5 +100,32 @@ export function Week() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** A line of text that gets crossed out by a marigold stroke when it scrolls into view. */
+export function Strike({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  return (
+    <span className="relative inline-block">
+      {children}
+      <motion.span
+        aria-hidden
+        className="absolute top-[54%] -right-1 -left-1 h-[3px] origin-left rounded-full bg-marigold"
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: "-90px" }}
+        transition={{ duration: 0.55, delay, ease: EASE }}
+      />
+    </span>
+  );
+}
+
+/** A tick that draws itself. */
+export function Tick({ delay = 0 }: { delay?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className="mt-1 size-5 shrink-0" aria-hidden>
+      <circle cx="12" cy="12" r="11" fill="#1d7a58" />
+      <motion.path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: "-90px" }} transition={{ duration: 0.4, delay, ease: EASE }} />
+    </svg>
   );
 }

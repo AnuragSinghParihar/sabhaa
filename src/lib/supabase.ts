@@ -12,3 +12,9 @@ export function supabase(): SupabaseClient | null {
   if (!client) client = createClient(url, key);
   return client;
 }
+
+/** The header that proves who is asking. Empty when nobody is signed in. */
+export async function authHeader(): Promise<Record<string, string>> {
+  const { data } = (await supabase()?.auth.getSession()) ?? { data: { session: null } };
+  return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
+}

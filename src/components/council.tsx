@@ -113,7 +113,7 @@ function Minutes({ step }: { step: number }) {
       <div className="relative rounded-sm border border-line bg-[#fdfaf3] p-6 shadow-[0_24px_50px_-30px_rgba(23,19,14,0.45)] sm:p-7">
         <div className="flex items-baseline justify-between border-b border-ink pb-3">
           <p className="font-display text-xl italic">Minutes of the meeting</p>
-          <p className="overline">Example</p>
+          <p className="eyebrow">Example</p>
         </div>
         <ol className="flex h-[292px] flex-col justify-end gap-4 pt-4">
           <AnimatePresence initial={false}>

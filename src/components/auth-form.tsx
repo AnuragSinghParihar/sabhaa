@@ -4,7 +4,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { authHeader, supabase } from "@/lib/supabase";
 
 const FIELD = "mt-1.5 h-12 w-full rounded-xl border border-line bg-white/60 px-4 text-sm text-ink outline-none placeholder:text-soft/55 focus:border-ink focus:ring-2 focus:ring-marigold/40";
 
@@ -15,7 +15,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice] = useState("");
   const signup = mode === "signup";
 
   const submit = async (e: React.FormEvent) => {
@@ -29,13 +29,20 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       return router.push(signup ? "/onboarding" : "/app");
     }
     setBusy(true);
-    const { data, error } = signup
-      ? await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/onboarding` } })
-      : await sb.auth.signInWithPassword({ email, password });
+    if (signup) {
+      const res = await fetch("/api/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, email, password }) });
+      if (!res.ok) {
+        setBusy(false);
+        return setError(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Could not create the account.");
+      }
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     setBusy(false);
     if (error) return setError(/invalid login/i.test(error.message) ? "That email and password don't match. Try again." : error.message);
-    if (signup && !data.session) return setNotice(`We sent a confirmation link to ${email}. Open it to continue.`);
-    router.push(signup ? "/onboarding" : "/app");
+    if (signup) return router.push("/onboarding");
+    // Returning users go to their council room, or to set-up if they never finished it.
+    const mine = await fetch("/api/company", { headers: await authHeader() }).then((r) => r.json()).catch(() => null);
+    router.push(mine?.company ? "/app" : "/onboarding");
   };
 
   return (

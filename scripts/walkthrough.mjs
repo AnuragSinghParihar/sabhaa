@@ -1,6 +1,14 @@
 // Walks through Sabhaa like a new customer and saves screenshots to docs/screens.
 // Usage: npm run dev, then: node scripts/walkthrough.mjs
+import { createClient } from "@supabase/supabase-js";
+import fs from "node:fs";
 import { chromium } from "playwright";
+
+// When Sabhaa's database is connected, sign-up is real. The walkthrough then uses a
+// throwaway account and deletes it (and its company) at the end.
+const env = fs.existsSync(".env.local") ? Object.fromEntries([...fs.readFileSync(".env.local", "utf8").matchAll(/^([A-Z0-9_]+)=(.+)$/gm)].map((m) => [m[1], m[2].trim()])) : {};
+const admin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } }) : null;
+const EMAIL = `zz-walkthrough-${Date.now()}@example.com`;
 const BASE = process.env.BASE_URL ?? "http://localhost:3200";
 const browser = await chromium.launch();
 const problems = [];
@@ -28,7 +36,7 @@ await overflow(desk, "landing", 1440);
 await desk.goto(BASE + "/signup", { waitUntil: "networkidle" });
 await desk.screenshot({ path: "docs/screens/03-signup.png" });
 await desk.getByPlaceholder("Your full name").fill("Test Founder");
-await desk.getByPlaceholder("you@company.com").fill("founder@example.com");
+await desk.getByPlaceholder("you@company.com").fill(EMAIL);
 await desk.getByPlaceholder("At least 8 characters").fill("a-long-password");
 await desk.getByRole("button", { name: /Create account/ }).click();
 await desk.waitForURL("**/onboarding");
@@ -47,8 +55,9 @@ await desk.getByRole("heading", { name: "Your brand kit and rules" }).waitFor({ 
 await desk.waitForTimeout(500);
 await desk.screenshot({ path: "docs/screens/07-onboarding-brand-kit.png", fullPage: true });
 await desk.getByRole("button", { name: /Open my council room/ }).click();
-await desk.waitForURL("**/app");
-await desk.waitForTimeout(900);
+const reached = await desk.waitForURL("**/app", { timeout: 20000 }).then(() => true, () => false);
+if (!reached) problems.push("[set-up] could not save the company: " + (await desk.getByRole("alert").first().innerText().catch(() => "no message shown")));
+await desk.waitForTimeout(1500);
 await desk.screenshot({ path: "docs/screens/08-council-room.png", fullPage: true });
 await overflow(desk, "app", 1440);
 
@@ -63,4 +72,12 @@ await phone.screenshot({ path: "docs/screens/10-phone-login.png" });
 await overflow(phone, "phone login", 390);
 
 await browser.close();
+if (admin) {
+  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  for (const u of data?.users ?? []) {
+    if (!/^zz-walkthrough-.*@example\.com$/.test(u.email ?? "")) continue;
+    await admin.from("companies").delete().eq("created_by", u.id);
+    await admin.auth.admin.deleteUser(u.id);
+  }
+}
 console.log(problems.length ? problems.join("\n") : "Walkthrough complete: no errors, no sideways overflow.");

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Seal } from "@/components/robot";
 import { Logo } from "@/components/logo";
+import { authHeader } from "@/lib/supabase";
 import { INDUSTRIES, LANGUAGES, RULES, type Company, type Scan } from "@/lib/company";
 
 const FIELD = "mt-1.5 h-12 w-full rounded-xl border border-line bg-white/60 px-4 text-sm text-ink outline-none placeholder:text-soft/55 focus:border-ink focus:ring-2 focus:ring-marigold/40";
@@ -101,8 +102,19 @@ export function Wizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the reading step opens
   }, [step]);
 
-  const finish = () => {
-    localStorage.setItem("sabhaa.company", JSON.stringify(c));
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const finish = async () => {
+    localStorage.setItem("sabhaa.company", JSON.stringify(c)); // keeps the logo previews on this device
+    const headers = await authHeader();
+    if (headers.authorization) {
+      setSaving(true);
+      setSaveError("");
+      // logos are not uploaded yet, so they are left out of what is sent
+      const res = await fetch("/api/company", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ ...c, logo: "", logoTransparent: "" }) });
+      setSaving(false);
+      if (!res.ok) return setSaveError(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Could not save your company.");
+    }
     router.push("/app");
   };
   const canNext = step === 0 ? c.name.trim().length > 1 : true;
@@ -257,7 +269,8 @@ export function Wizard() {
       {step !== 3 && (
         <footer className="relative flex items-center gap-3 border-t border-line pt-5">
           {step > 0 && <button onClick={() => setStep(step === 4 ? 2 : step - 1)} className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold hover:bg-ink/5"><ArrowLeft className="size-4" /> Back</button>}
-          <button disabled={!canNext} onClick={() => (step === 4 ? finish() : setStep(step + 1))} className="ml-auto inline-flex h-12 items-center gap-2 rounded-full bg-marigold px-6 font-bold text-ink transition-transform hover:scale-[1.02] disabled:opacity-40">
+          {saveError && <p role="alert" className="text-sm font-medium text-vermilion">{saveError}</p>}
+          <button disabled={!canNext || saving} onClick={() => (step === 4 ? finish() : setStep(step + 1))} className="ml-auto inline-flex h-12 items-center gap-2 rounded-full bg-marigold px-6 font-bold text-ink transition-transform hover:scale-[1.02] disabled:opacity-40">
             {step === 4 ? "Open my council room" : step === 2 ? "Read my website" : "Continue"} <ArrowRight className="size-4" />
           </button>
         </footer>
