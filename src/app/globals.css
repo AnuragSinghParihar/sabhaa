@@ -1,70 +1,62 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-hindi: var(--font-mukta), var(--font-jakarta), sans-serif;
+  --font-hindi: var(--font-tiro), var(--font-fraunces), serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Sabhaa: ink night, marigold light. Nothing borrowed from any customer's brand. */
-  --color-ink: #0c0a1a;
-  --color-ink-2: #14112a;
-  --color-ink-3: #1d1940;
-  --color-line: rgb(255 255 255 / 0.1);
-  --color-cream: #fff6e6;
-  --color-mist: #a9a4c7;
-  --color-marigold: #ffb224;
-  --color-ember: #ff6b4a;
-  --color-mint: #4fe0b0;
-  --color-iris: #8b7bff;
+  /* Sabhaa: handmade paper, writing ink, marigold thread. */
+  --color-paper: #f7f1e5;
+  --color-paper-2: #efe6d3;
+  --color-paper-3: #e6dac1;
+  --color-ink: #17130e;
+  --color-soft: #655c4e;
+  --color-line: rgb(23 19 14 / 0.14);
+  --color-marigold: #f5a300;
+  --color-vermilion: #d2452a;
+  --color-leaf: #1d7a58;
+  --color-indigo: #2a2877;
 }
 
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-body { background: var(--color-ink); color: var(--color-cream); font-family: var(--font-sans); }
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }
-::selection { background: rgb(255 178 36 / 0.35); }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* a faint paper grain, drawn in CSS so there is no image to load */
+  background-image: radial-gradient(rgb(23 19 14 / 0.035) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
+::selection { background: rgb(245 163 0 / 0.4); }
 :lang(hi) { font-family: var(--font-hindi); }
 
-@utility glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+@utility card {
+  background: color-mix(in oklab, var(--color-paper) 55%, white);
   border: 1px solid var(--color-line);
-  backdrop-filter: blur(14px);
 }
-@utility text-glow {
-  background: linear-gradient(100deg, #fff6e6 10%, #ffb224 55%, #ff6b4a 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-soft);
 }
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
 
-.stars {
-  background-image:
-    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55) 50%, transparent 51%),
-    radial-gradient(1px 1px at 68% 14%, rgb(255 255 255 / 0.4) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 84% 62%, rgb(255 178 36 / 0.55) 50%, transparent 51%),
-    radial-gradient(1px 1px at 32% 78%, rgb(255 255 255 / 0.35) 50%, transparent 51%),
-    radial-gradient(1px 1px at 52% 44%, rgb(139 123 255 / 0.6) 50%, transparent 51%);
-  background-size: 420px 420px, 520px 520px, 610px 610px, 380px 380px, 470px 470px;
-}
+@keyframes turn { to { transform: rotate(360deg); } }
+.turn { animation: turn 60s linear infinite; transform-origin: center; transform-box: fill-box; }
+.turn-fast { animation: turn 9s linear infinite; transform-origin: center; transform-box: fill-box; }
 
-@keyframes drift { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; } to { background-position: 420px 420px, -520px 520px, 610px -610px, -380px 380px, 470px 470px; } }
-.stars { animation: drift 120s linear infinite; }
-
-@keyframes pulse-seat { 0% { box-shadow: 0 0 0 0 rgb(255 178 36 / 0.6); } 100% { box-shadow: 0 0 0 14px rgb(255 178 36 / 0); } }
-.speaking { animation: pulse-seat 1.4s ease-out infinite; }
-
-@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-.eye { transform-box: fill-box; transform-origin: center; animation: blink 4.2s ease-in-out infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 32s linear infinite; }
 
 @keyframes caret { 50% { opacity: 0; } }
 .caret { animation: caret 0.9s steps(1) infinite; }
-
-@keyframes marquee { to { transform: translateX(-50%); } }
-.marquee { animation: marquee 38s linear infinite; }
 
 @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
 .scanline { animation: scan 2.4s ease-in-out infinite alternate; }

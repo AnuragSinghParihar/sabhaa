@@ -1,38 +1,33 @@
 /**
- * The Sabhaa mark: seats around a table, with one member speaking.
- * It is the product in one picture, and it works at 16px.
+ * The Sabhaa mark: seats around a table, joined to the speaker by a thread.
+ * Drawn as plain shapes so it stays crisp from a browser tab to a billboard.
  */
-export function Mark({ size = 32, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
-  const seat = tone === "light" ? "#fff6e6" : "#0c0a1a";
+export function Mark({ size = 32, tone = "dark" }: { size?: number; tone?: "light" | "dark" }) {
+  const ink = tone === "dark" ? "#17130e" : "#f7f1e5";
   const seats = Array.from({ length: 8 }, (_, i) => {
     const a = ((i * 45 - 90) * Math.PI) / 180;
-    return { x: Math.round((32 + 21 * Math.cos(a)) * 100) / 100, y: Math.round((32 + 21 * Math.sin(a)) * 100) / 100, i };
+    return { x: Math.round((32 + 22 * Math.cos(a)) * 100) / 100, y: Math.round((32 + 22 * Math.sin(a)) * 100) / 100, i };
   });
+  const speaker = seats[1];
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="Sabhaa">
-      <circle cx="32" cy="32" r="9" fill="#ffb224" />
-      {seats.map((s) =>
-        s.i === 1 ? (
-          <g key={s.i}>
-            <circle cx={s.x} cy={s.y} r="7.5" fill="#ff6b4a" />
-            <path d={`M${s.x - 4.5} ${s.y + 4} L32 32`} stroke="#ff6b4a" strokeWidth="3" strokeLinecap="round" />
-          </g>
-        ) : (
-          <circle key={s.i} cx={s.x} cy={s.y} r="4.6" fill={seat} fillOpacity={s.i % 2 ? 1 : 0.55} />
-        ),
-      )}
+      <circle cx="32" cy="32" r="22" stroke={ink} strokeOpacity="0.22" strokeWidth="1.5" />
+      <path d={`M${speaker.x} ${speaker.y} Q 30 22 32 32`} stroke="#f5a300" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="32" cy="32" r="6.5" fill="#f5a300" />
+      {seats.map((s) => <circle key={s.i} cx={s.x} cy={s.y} r={s.i === 1 ? 6.5 : 4.2} fill={s.i === 1 ? "#d2452a" : ink} />)}
     </svg>
   );
 }
 
-export function Logo({ size = 30, tone = "light", hindi = false }: { size?: number; tone?: "light" | "dark"; hindi?: boolean }) {
+export function Logo({ size = 30, tone = "dark", hindi = false }: { size?: number; tone?: "light" | "dark"; hindi?: boolean }) {
+  const ink = tone === "dark" ? "#17130e" : "#f7f1e5";
   return (
     <span className="inline-flex items-center gap-2.5">
       <Mark size={size} tone={tone} />
-      <span className="font-display font-bold tracking-tight" style={{ fontSize: size * 0.8, color: tone === "light" ? "#fff6e6" : "#0c0a1a", lineHeight: 1 }}>
-        sabh<span style={{ color: "#ffb224" }}>aa</span>
+      <span className="font-display" style={{ fontSize: size * 0.9, color: ink, lineHeight: 1, fontWeight: 600, letterSpacing: "-0.03em" }}>
+        sabhaa
       </span>
-      {hindi && <span lang="hi" className="font-bold" style={{ fontSize: size * 0.62, color: tone === "light" ? "rgb(255 246 230 / 0.5)" : "rgb(12 10 26 / 0.5)" }}>सभा</span>}
+      {hindi && <span lang="hi" style={{ fontSize: size * 0.72, color: ink, opacity: 0.45, lineHeight: 1 }}>सभा</span>}
     </span>
   );
 }

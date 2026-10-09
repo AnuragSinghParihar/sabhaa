@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-const FIELD = "mt-1.5 h-12 w-full rounded-xl border border-line bg-white/5 px-4 text-sm text-cream outline-none placeholder:text-mist/60 focus:border-marigold focus:ring-2 focus:ring-marigold/25";
+const FIELD = "mt-1.5 h-12 w-full rounded-xl border border-line bg-white/60 px-4 text-sm text-ink outline-none placeholder:text-soft/55 focus:border-ink focus:ring-2 focus:ring-marigold/40";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -40,25 +40,25 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold">{signup ? "Set up your council" : "Welcome back"}</h1>
-      <p className="mt-2 text-sm text-mist">{signup ? "Create your account. Next, we'll learn about your company." : "Log in to see what your council has prepared."}</p>
+      <h1 className="text-4xl">{signup ? "Set up your council" : "Welcome back"}</h1>
+      <p className="mt-2 text-sm text-soft">{signup ? "Create your account. Next, we'll learn about your company." : "Log in to see what your council has prepared."}</p>
 
       {notice ? (
-        <p className="mt-6 rounded-2xl border border-mint/40 bg-mint/10 p-4 text-sm text-mint">{notice}</p>
+        <p className="mt-6 rounded-2xl border border-leaf bg-leaf/10 p-4 text-sm text-leaf">{notice}</p>
       ) : (
         <form onSubmit={submit} className="mt-7 space-y-4">
           {signup && (
-            <label className="block text-xs font-semibold text-mist">Your name
+            <label className="block text-xs font-semibold text-soft">Your name
               <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your full name" className={FIELD} />
             </label>
           )}
-          <label className="block text-xs font-semibold text-mist">Work email
+          <label className="block text-xs font-semibold text-soft">Work email
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" className={FIELD} />
           </label>
-          <label className="block text-xs font-semibold text-mist">Password
+          <label className="block text-xs font-semibold text-soft">Password
             <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "At least 8 characters" : "Your password"} className={FIELD} />
           </label>
-          {error && <p role="alert" className="text-sm font-medium text-ember">{error}</p>}
+          {error && <p role="alert" className="text-sm font-medium text-vermilion">{error}</p>}
           <button disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-marigold font-bold text-ink transition-transform hover:scale-[1.01] disabled:opacity-60">
             {busy ? <Loader2 className="size-4 animate-spin" /> : null}
             {signup ? "Create account" : "Log in"} <ArrowRight className="size-4" />
@@ -66,11 +66,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </form>
       )}
 
-      <p className="mt-6 text-sm text-mist">
+      <p className="mt-6 text-sm text-soft">
         {signup ? "Already have an account? " : "New to Sabhaa? "}
-        <Link href={signup ? "/login" : "/signup"} className="font-semibold text-marigold hover:underline">{signup ? "Log in" : "Create an account"}</Link>
+        <Link href={signup ? "/login" : "/signup"} className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4">{signup ? "Log in" : "Create an account"}</Link>
       </p>
-      {!supabase() && <p className="mt-6 rounded-xl border border-line bg-white/5 p-3 text-xs text-mist">Preview mode: accounts are not saved yet. Sign-up becomes real once Sabhaa&apos;s database is connected.</p>}
+      {!supabase() && <p className="mt-6 rounded-xl border border-line bg-white/50 p-3 text-xs text-soft">Preview mode: accounts are not saved yet. Sign-up becomes real once Sabhaa&apos;s database is connected.</p>}
     </div>
   );
 }

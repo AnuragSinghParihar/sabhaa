@@ -1,182 +1,276 @@
-import { ArrowRight, BadgeCheck, CalendarCheck, Check, Eye, Globe, ShieldCheck, Sparkles, ThumbsUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
-import { Council, Reveal } from "@/components/council";
-import { Robot } from "@/components/robot";
-import { MEMBERS } from "@/lib/members";
+import { Council } from "@/components/council";
+import { Headline, Rise, Stamp, Thread, Week } from "@/components/landing-motion";
 import { Logo } from "@/components/logo";
+import { Seal } from "@/components/robot";
+import { MEMBERS } from "@/lib/members";
 import { PLANS } from "@/lib/plans";
 
+const loop = { repeatCount: "indefinite" as const };
+
+/** Step 1: a website being read, colours lifted out of it. */
+function ReadVignette() {
+  return (
+    <svg viewBox="0 0 220 130" className="w-full" aria-hidden>
+      <rect x="10" y="10" width="130" height="110" rx="4" fill="#fdfaf3" stroke="#17130e" strokeWidth="1.5" />
+      <path d="M10 26 H140" stroke="#17130e" strokeWidth="1.5" />
+      {[40, 54, 68, 82, 96].map((y, i) => <rect key={y} x="22" y={y} width={[96, 70, 88, 54, 78][i]} height="5" rx="2.5" fill="rgba(23,19,14,0.18)" />)}
+      <rect x="10" y="30" width="130" height="14" fill="#f5a300" opacity="0.35"><animate attributeName="y" values="28;104;28" dur="3.2s" {...loop} /></rect>
+      {["#2a2877", "#d2452a", "#1d7a58"].map((c, i) => (
+        <rect key={c} x="160" y={22 + i * 34} width="46" height="24" rx="3" fill={c}>
+          <animate attributeName="opacity" values="0;0;1;1;0" keyTimes={`0;${0.15 + i * 0.2};${0.2 + i * 0.2};0.92;1`} dur="6s" {...loop} />
+          <animate attributeName="x" values="140;140;160;160;160" keyTimes={`0;${0.15 + i * 0.2};${0.2 + i * 0.2};0.92;1`} dur="6s" {...loop} />
+        </rect>
+      ))}
+    </svg>
+  );
+}
+
+/** Step 2: three members passing the thread between them. */
+function MeetVignette() {
+  const pts = [[50, 96], [110, 30], [170, 96]];
+  const seg = (a: number[], b: number[]) => `M${a[0]} ${a[1]} Q 110 78 ${b[0]} ${b[1]}`;
+  return (
+    <svg viewBox="0 0 220 130" className="w-full" aria-hidden>
+      <ellipse cx="110" cy="80" rx="74" ry="34" fill="#17130e" />
+      {[[0, 1], [1, 2], [2, 0]].map(([a, b], i) => (
+        <path key={i} d={seg(pts[a], pts[b])} fill="none" stroke="#f5a300" strokeWidth="2.5" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset="1">
+          <animate attributeName="stroke-dashoffset" values="1;1;0;0;1" keyTimes={`0;${i * 0.3};${i * 0.3 + 0.22};0.94;1`} dur="6s" {...loop} />
+        </path>
+      ))}
+      {pts.map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r="17" fill="#fdfaf3" stroke={["#2a2877", "#d2452a", "#1d7a58"][i]} strokeWidth="2" />
+          <circle cx={x} cy={y} r="17" fill={["#2a2877", "#d2452a", "#1d7a58"][i]}>
+            <animate attributeName="opacity" values="0;0;1;0;0" keyTimes={`0;${i * 0.3};${i * 0.3 + 0.05};${i * 0.3 + 0.3};1`} dur="6s" {...loop} />
+          </circle>
+          <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontFamily="var(--font-tiro), serif" fontSize="13" fill="#17130e">{["चा", "सू", "क"][i]}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Step 3: a post swiped to the right on a phone, and approved. */
+function ApproveVignette() {
+  return (
+    <svg viewBox="0 0 220 130" className="w-full" aria-hidden>
+      <rect x="72" y="6" width="76" height="118" rx="12" fill="#17130e" />
+      <rect x="78" y="14" width="64" height="102" rx="7" fill="#fdfaf3" />
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;70 -6;70 -6;0 0" keyTimes="0;0.35;0.55;0.9;1" dur="5s" {...loop} />
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.4;0.55;0.92;1" dur="5s" {...loop} />
+        <rect x="84" y="22" width="52" height="64" rx="4" fill="#2a2877" />
+        <rect x="90" y="32" width="30" height="5" rx="2.5" fill="#f5a300" />
+        <rect x="90" y="44" width="40" height="7" rx="3.5" fill="#fff" />
+        <rect x="90" y="56" width="28" height="7" rx="3.5" fill="#fff" />
+        <rect x="90" y="72" width="26" height="8" rx="4" fill="#d2452a" />
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.58;0.9;1" dur="5s" {...loop} />
+        <circle cx="110" cy="54" r="19" fill="#1d7a58" />
+        <path d="M101 54 l6.5 6.5 L120 47" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <rect x="92" y="96" width="36" height="10" rx="5" fill="#f5a300" />
+    </svg>
+  );
+}
+
 const STEPS = [
-  { icon: Globe, title: "Tell us who you are", body: "Add your company name, logo, website and social links. The council reads your website and builds your brand kit and rules." },
-  { icon: Sparkles, title: "The council meets", body: "Twelve agents plan the week, write in your languages, design posters and Reels, then score and check every post. You can watch it happen." },
-  { icon: ThumbsUp, title: "You approve, it posts", body: "Swipe to approve on your phone. Approved posts go out at the scheduled time. Reject one and the council learns why." },
+  { title: "Tell the council who you are", body: "Add your company name, logo, website and social links. The council reads your website and prepares your brand kit and your industry's rules.", art: ReadVignette },
+  { title: "The council meets", body: "Twelve members plan the week, write in your languages, design posters and Reels, then score and check every post. You can read the minutes as it happens.", art: MeetVignette },
+  { title: "You approve, it goes out", body: "Swipe to approve on your phone. Approved posts are published at the scheduled time. Reject one and the council remembers why.", art: ApproveVignette },
 ];
 
 const GATES = [
-  { icon: ShieldCheck, title: "Rules check", body: "Banned claims, missing terms lines and unconfirmed prices are caught by code, not by hope." },
-  { icon: Eye, title: "Layout check", body: "Every design is measured in three sizes. Overlapping or cut-off text never reaches you." },
-  { icon: BadgeCheck, title: "Fact check", body: "Agents may only state facts found on your website or confirmed by you. No invented numbers." },
-  { icon: CalendarCheck, title: "Your approval", body: "Nothing is published until you say yes, unless you turn on autopilot yourself." },
+  ["Rules", "Banned claims, missing terms lines and unconfirmed prices are caught by code."],
+  ["Layout", "Every design is measured in three sizes. Overlapping or cut-off text never reaches you."],
+  ["Facts", "Members may only state what is on your website or what you confirmed. No invented numbers."],
+  ["You", "Nothing is published until you say yes, unless you turn on autopilot yourself."],
 ];
 
 const FAQ = [
   ["Do I need to know marketing or design?", "No. You answer a few questions about your business once. After that you only approve or reject."],
-  ["Which languages does it write in?", "English plus one regional language of your choice at launch, starting with Hindi. Captions are written naturally, not translated word for word."],
+  ["Which languages does it write in?", "English plus one Indian language of your choice at launch, starting with Hindi. Captions are written naturally, not translated word for word."],
   ["Will it post without asking me?", "Not unless you switch on autopilot. By default every post waits for your approval."],
-  ["What if my industry has advertising rules?", "You get a rules set for your industry, for example loans, clinics or education, and you can add your own banned words and required lines."],
-  ["Can my team use it too?", "Yes. Invite team members as editors or viewers. Each company's data is kept separate from every other company's."],
+  ["What if my industry has advertising rules?", "You start with a rules set for your industry, for example loans, clinics or education, and you can add your own banned phrases and required lines."],
+  ["Can my team use it too?", "Yes. Invite people as editors or viewers. Each company's data is kept apart from every other company's."],
 ];
 
 export default function Landing() {
   return (
     <div className="relative overflow-x-clip">
-      <div className="stars pointer-events-none fixed inset-0 opacity-70" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(139,123,255,0.22),transparent_70%)]" />
+      <Thread />
 
-      <header className="sticky top-0 z-40 border-b border-line bg-ink/70 backdrop-blur-xl">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
-          <Link href="/" aria-label="Sabhaa home"><Logo /></Link>
-          <div className="ml-auto hidden items-center gap-7 text-sm text-mist md:flex">
-            <a href="#how" className="hover:text-cream">How it works</a>
-            <a href="#council" className="hover:text-cream">The council</a>
-            <a href="#pricing" className="hover:text-cream">Pricing</a>
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center gap-7 px-5">
+          <Link href="/" aria-label="Sabhaa home"><Logo hindi /></Link>
+          <div className="ml-auto hidden items-center gap-7 text-sm md:flex">
+            {[["#how", "How it works"], ["#council", "The council"], ["#pricing", "Pricing"]].map(([h, l]) => (
+              <a key={h} href={h} className="group relative py-1">{l}<span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ink transition-transform duration-300 group-hover:scale-x-100" /></a>
+            ))}
           </div>
-          <Link href="/login" className="ml-auto text-sm font-semibold text-cream/80 hover:text-cream md:ml-0">Log in</Link>
-          <Link href="/signup" className="rounded-full bg-marigold px-4 py-2 text-sm font-bold text-ink transition-transform hover:scale-[1.03]">Start free</Link>
+          <Link href="/login" className="ml-auto text-sm font-semibold md:ml-0">Log in</Link>
+          <Link href="/signup" className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-semibold text-paper">Start <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></Link>
         </nav>
       </header>
 
-      <main className="relative">
+      <main>
         {/* Hero */}
-        <section className="mx-auto max-w-6xl px-5 pt-14 pb-10 sm:pt-20">
-          <Reveal className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-3 py-1 text-xs font-semibold text-mist">
-              <span className="size-1.5 animate-pulse rounded-full bg-mint" /> <span lang="hi">सभा</span> · a council of AI agents for your marketing
-            </p>
-            <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-extrabold text-balance sm:text-6xl">
-              Your marketing council, <span className="text-glow">always in session.</span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-mist text-pretty sm:text-lg">
-              Twelve AI agents plan your week, write in your language, design your posters and Reels, and check every post against your rules. You just approve.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/signup" className="inline-flex h-12 items-center gap-2 rounded-full bg-marigold px-6 font-bold text-ink shadow-[0_14px_40px_-12px_rgba(255,178,36,0.7)] transition-transform hover:scale-[1.03]">
-                Set up your council <ArrowRight className="size-4" />
-              </Link>
-              <a href="#how" className="inline-flex h-12 items-center rounded-full border border-line px-6 font-semibold text-cream hover:bg-white/5">See how it works</a>
-            </div>
-          </Reveal>
-          <Reveal delay={0.15} className="mt-12"><Council /></Reveal>
+        <section className="mx-auto max-w-6xl px-5 pt-14 sm:pt-20">
+          <Rise><p className="overline"><span lang="hi" className="mr-2 text-sm tracking-normal normal-case">सभा</span>noun · a council that meets to decide</p></Rise>
+          <div className="mt-5 max-w-4xl"><Headline lead="Your marketing council is" mark="in session." /></div>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+            <Rise delay={0.5}>
+              <p className="max-w-xl text-lg leading-relaxed text-soft">Twelve AI members plan your week, write in your language, design your posters and Reels, and check every post against your rules. You approve from your phone.</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href="/signup" className="group inline-flex h-13 items-center gap-2 rounded-full bg-marigold px-7 py-3.5 font-semibold text-ink transition-shadow hover:shadow-[6px_6px_0_#17130e]">
+                  Set up your council <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <a href="#how" className="inline-flex items-center gap-1 px-2 py-3 font-semibold underline decoration-line decoration-2 underline-offset-8 hover:decoration-ink">See how it works</a>
+              </div>
+            </Rise>
+            <Rise delay={0.65}>
+              <dl className="grid grid-cols-3 border-t border-ink">
+                {[["12", "members, each with one job"], ["4", "checks before anything is published"], ["3", "sizes for every design"]].map(([n, l]) => (
+                  <div key={l} className="border-r border-line py-4 pr-3 pl-3 first:pl-0 last:border-r-0">
+                    <dt className="font-display text-4xl">{n}</dt>
+                    <dd className="mt-1 text-xs leading-snug text-soft">{l}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Rise>
+          </div>
+          <Rise delay={0.2} className="mt-16"><Council /></Rise>
         </section>
 
-        {/* What it produces */}
-        <div className="border-y border-line bg-white/[0.02] py-4">
-          <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-            <div className="marquee flex shrink-0 gap-10 pr-10 text-sm font-semibold whitespace-nowrap text-mist">
-              {[...Array(2)].flatMap((_, k) => ["Weekly content plan", "Captions in two languages", "Posters in three sizes", "12-second Reels", "Festival calendar", "Compliance check", "Layout check", "One-tap approval", "Scheduled posting", "Rejection memory"].map((t) => <span key={`${k}-${t}`} className="flex items-center gap-10">{t}<span className="size-1 rounded-full bg-marigold" /></span>))}
+        {/* Moving band */}
+        <div className="mt-20 -rotate-1 border-y border-ink bg-marigold py-3">
+          <div className="flex overflow-hidden">
+            <div className="marquee flex shrink-0 gap-8 pr-8 font-display text-3xl whitespace-nowrap italic sm:text-4xl">
+              {[...Array(2)].flatMap((_, k) => ["plan", "write", "design", "measure", "score", "check", "approve", "publish"].map((t) => <span key={`${k}-${t}`} className="flex items-center gap-8">{t}<span className="size-2 rounded-full bg-ink" /></span>))}
             </div>
           </div>
         </div>
 
         {/* How it works */}
-        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-          <Reveal><p className="text-xs font-bold tracking-[0.18em] text-marigold uppercase">How it works</p><h2 className="mt-2 max-w-2xl text-3xl font-bold sm:text-4xl">Set it up once. Approve from your phone after that.</h2></Reveal>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
+          <Rise><p className="overline">How it works</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Set it up once. <span className="italic">Approve</span> from your phone after that.</h2></Rise>
+          <ol className="mt-12 border-t border-ink">
             {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.1} className="glass relative overflow-hidden rounded-3xl p-6">
-                <span className="absolute top-4 right-5 font-display text-6xl font-extrabold text-white/[0.06]">{i + 1}</span>
-                <span className="grid size-11 place-items-center rounded-2xl bg-marigold/15 text-marigold"><s.icon className="size-5" /></span>
-                <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist">{s.body}</p>
-              </Reveal>
+              <Rise key={s.title} delay={0.05}>
+                <li className="group grid items-center gap-6 border-b border-line py-8 md:grid-cols-[90px_1fr_240px]">
+                  <span className="font-display text-6xl text-soft/40 transition-colors group-hover:text-marigold">0{i + 1}</span>
+                  <div><h3 className="text-2xl">{s.title}</h3><p className="mt-2 max-w-lg leading-relaxed text-soft">{s.body}</p></div>
+                  <div className="mx-auto w-full max-w-[240px]"><s.art /></div>
+                </li>
+              </Rise>
             ))}
-          </div>
+          </ol>
         </section>
 
-        {/* Council */}
-        <section id="council" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-10">
-          <Reveal><p className="text-xs font-bold tracking-[0.18em] text-marigold uppercase">The council</p><h2 className="mt-2 max-w-2xl text-3xl font-bold sm:text-4xl">Twelve members. Each has one job and does it properly.</h2></Reveal>
-          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {MEMBERS.map((m, i) => (
-              <Reveal key={m.id} delay={(i % 4) * 0.06} className="glass group rounded-2xl p-4 transition-colors hover:border-white/25">
-                <div className="flex items-center gap-3">
-                  <span className="transition-transform group-hover:-translate-y-1 group-hover:rotate-3"><Robot color={m.color} size={40} delay={i * 0.5} /></span>
-                  <div className="min-w-0"><p className="truncate font-display font-bold">{m.name}</p><p className="truncate text-xs" style={{ color: m.color }}>{m.role}</p></div>
-                </div>
-                <p className="mt-3 text-[13px] leading-snug text-mist">{m.does}</p>
-              </Reveal>
-            ))}
+        {/* Roll call */}
+        <section id="council" className="scroll-mt-20 border-y border-line bg-paper-2 py-24">
+          <div className="mx-auto max-w-6xl px-5">
+            <Rise><p className="overline">Roll call</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Twelve members. <span className="italic">One job each.</span></h2></Rise>
+            <ul className="mt-12 grid gap-x-12 border-t border-ink md:grid-cols-2">
+              {MEMBERS.map((m, i) => (
+                <Rise key={m.id} delay={(i % 2) * 0.06}>
+                  <li className="group flex items-center gap-4 border-b border-line py-4 transition-[padding] duration-300 hover:pl-3">
+                    <span className="transition-transform duration-500 group-hover:rotate-[20deg]"><Seal who={m.id} size={52} /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-baseline gap-2"><span className="font-display text-xl">{m.name}</span><span className="overline">{m.role}</span></p>
+                      <p className="text-sm text-soft">{m.does}</p>
+                    </div>
+                    <span className="font-mono text-xs text-soft/60">{String(i + 1).padStart(2, "0")}</span>
+                  </li>
+                </Rise>
+              ))}
+            </ul>
           </div>
         </section>
 
         {/* Gates */}
-        <section className="mx-auto max-w-6xl px-5 py-20">
-          <div className="glass grid gap-8 rounded-[2rem] p-7 sm:p-10 lg:grid-cols-[0.9fr_1.1fr]">
-            <Reveal>
-              <p className="text-xs font-bold tracking-[0.18em] text-mint uppercase">Four gates</p>
-              <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Nothing goes out unless it passes.</h2>
-              <p className="mt-4 text-sm leading-relaxed text-mist">AI that writes fast is easy. AI you can trust with your brand name is the hard part, so every post has to clear four gates before it can be published.</p>
-            </Reveal>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {GATES.map((g, i) => (
-                <Reveal key={g.title} delay={i * 0.08} className="rounded-2xl border border-line bg-ink-2 p-4">
-                  <g.icon className="size-5 text-mint" />
-                  <h3 className="mt-3 font-bold">{g.title}</h3>
-                  <p className="mt-1 text-[13px] leading-snug text-mist">{g.body}</p>
-                </Reveal>
+        <section className="bg-ink py-24 text-paper">
+          <div className="mx-auto max-w-6xl px-5">
+            <Rise><p className="overline text-paper/50!">Four checks</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Nothing goes out unless it <span className="text-marigold italic">passes.</span></h2>
+              <p className="mt-4 max-w-xl text-paper/65">Writing quickly is the easy part. Being trusted with your name is the hard part, so every post is stamped four times before it can be published.</p></Rise>
+            <div className="mt-12 grid gap-px bg-paper/15 sm:grid-cols-2 lg:grid-cols-4">
+              {GATES.map(([t, b], i) => (
+                <div key={t} className="bg-ink p-6">
+                  <Stamp delay={i * 0.18} tilt={i % 2 ? 5 : -7}>{t} ✓</Stamp>
+                  <p className="mt-6 text-sm leading-relaxed text-paper/70">{b}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
+        {/* A week */}
+        <section className="mx-auto max-w-6xl px-5 py-24">
+          <Rise><p className="overline">A week with Sabhaa</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Monday&apos;s meeting fills <span className="italic">the whole week.</span></h2></Rise>
+          <Rise delay={0.1} className="mt-10"><Week /></Rise>
+          <p className="mt-3 text-xs text-soft">Illustration of a planned week.</p>
+        </section>
+
         {/* Pricing */}
-        <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-10">
-          <Reveal className="text-center"><p className="text-xs font-bold tracking-[0.18em] text-marigold uppercase">Pricing</p><h2 className="mt-2 text-3xl font-bold sm:text-4xl">Less than one freelancer&apos;s weekly fee.</h2><p className="mt-3 text-sm text-mist">Proposed launch prices, per month, before GST. Cancel any time.</p></Reveal>
-          <div className="mt-10 grid gap-4 lg:grid-cols-3">
-            {PLANS.map((p, i) => (
-              <Reveal key={p.id} delay={i * 0.08} className={`relative flex flex-col rounded-3xl p-6 ${"popular" in p ? "border-2 border-marigold bg-ink-3 shadow-[0_30px_80px_-40px_rgba(255,178,36,0.6)]" : "glass"}`}>
-                {"popular" in p && <span className="absolute -top-3 left-6 rounded-full bg-marigold px-3 py-0.5 text-xs font-bold text-ink">Most chosen</span>}
-                <h3 className="text-xl font-bold">{p.name}</h3>
-                <p className="mt-1 text-sm text-mist">{p.for}</p>
-                <p className="mt-5 font-display text-4xl font-extrabold">₹{p.price.toLocaleString("en-IN")}<span className="text-sm font-medium text-mist"> / month</span></p>
-                <ul className="mt-5 flex-1 space-y-2.5 text-sm">
-                  {p.features.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-mint" />{f}</li>)}
-                </ul>
-                <Link href={`/signup?plan=${p.id}`} className={`mt-6 inline-flex h-11 items-center justify-center rounded-full font-bold transition-transform hover:scale-[1.02] ${"popular" in p ? "bg-marigold text-ink" : "border border-line text-cream hover:bg-white/5"}`}>Start with {p.name}</Link>
-              </Reveal>
-            ))}
+        <section id="pricing" className="scroll-mt-20 border-t border-line bg-paper-2 py-24">
+          <div className="mx-auto max-w-6xl px-5">
+            <Rise><p className="overline">Pricing</p><h2 className="mt-3 text-4xl sm:text-5xl">Simple, <span className="italic">monthly.</span></h2><p className="mt-3 text-sm text-soft">Proposed launch prices, per month, before GST.</p></Rise>
+            <div className="mt-12 grid gap-5 lg:grid-cols-3">
+              {PLANS.map((p, i) => {
+                const hot = "popular" in p;
+                return (
+                  <Rise key={p.id} delay={i * 0.08}>
+                    <div className={`group flex h-full flex-col rounded-sm border p-7 transition-transform duration-300 hover:-translate-y-1.5 ${hot ? "border-ink bg-ink text-paper shadow-[8px_8px_0_#f5a300]" : "border-line bg-[#fdfaf3]"}`}>
+                      <div className="flex items-baseline justify-between"><h3 className="text-2xl">{p.name}</h3>{hot && <span className="font-mono text-[10px] tracking-[0.18em] text-marigold uppercase">Most chosen</span>}</div>
+                      <p className={`mt-1 text-sm ${hot ? "text-paper/60" : "text-soft"}`}>{p.for}</p>
+                      <p className="mt-6 font-display text-5xl">₹{p.price.toLocaleString("en-IN")}<span className={`font-sans text-sm ${hot ? "text-paper/60" : "text-soft"}`}> / month</span></p>
+                      <ul className={`mt-6 flex-1 space-y-2.5 border-t pt-5 text-sm ${hot ? "border-paper/20" : "border-line"}`}>
+                        {p.features.map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-marigold" : "text-leaf"}`} />{f}</li>)}
+                      </ul>
+                      <Link href={`/signup?plan=${p.id}`} className={`mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold ${hot ? "bg-marigold text-ink" : "border border-ink hover:bg-ink hover:text-paper"} transition-colors`}>Choose {p.name}</Link>
+                    </div>
+                  </Rise>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         {/* FAQ */}
-        <section className="mx-auto max-w-3xl px-5 py-20">
-          <Reveal><h2 className="text-center text-3xl font-bold">Questions people ask first</h2></Reveal>
-          <div className="mt-8 space-y-3">
+        <section className="mx-auto max-w-3xl px-5 py-24">
+          <Rise><h2 className="text-4xl sm:text-5xl">Questions people <span className="italic">ask first</span></h2></Rise>
+          <div className="mt-8 border-t border-ink">
             {FAQ.map(([q, a]) => (
-              <details key={q} className="glass group rounded-2xl px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">{q}<span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-marigold transition-transform group-open:rotate-45">+</span></summary>
-                <p className="mt-3 text-sm leading-relaxed text-mist">{a}</p>
+              <details key={q} className="group border-b border-line py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl">{q}<span className="grid size-7 shrink-0 place-items-center rounded-full border border-ink text-lg leading-none transition-transform duration-300 group-open:rotate-45 group-open:bg-marigold">+</span></summary>
+                <p className="mt-3 max-w-2xl leading-relaxed text-soft">{a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="mx-auto max-w-6xl px-5 pb-20">
-          <Reveal className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#ffb224,#ff6b4a)] p-8 text-ink sm:p-12">
-            <h2 className="max-w-xl text-3xl font-extrabold sm:text-4xl">Call your first council meeting today.</h2>
-            <p className="mt-3 max-w-lg text-sm font-medium text-ink/75">It takes about five minutes to set up. Your council reads your website while you watch.</p>
-            <Link href="/signup" className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-bold text-cream transition-transform hover:scale-[1.03]">Set up your council <ArrowRight className="size-4" /></Link>
-          </Reveal>
+        {/* Closing */}
+        <section className="mx-auto max-w-6xl px-5 pb-24">
+          <Rise>
+            <div className="relative overflow-hidden rounded-sm bg-marigold p-9 sm:p-14">
+              <svg className="absolute -top-16 -right-16 size-72 opacity-25" viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r="46" fill="none" stroke="#17130e" strokeWidth="0.6" strokeDasharray="1 3" className="turn" /><circle cx="50" cy="50" r="34" fill="none" stroke="#17130e" strokeWidth="0.6" /></svg>
+              <h2 className="relative max-w-2xl text-4xl sm:text-6xl">Call your first meeting <span className="italic">today.</span></h2>
+              <p className="relative mt-4 max-w-lg text-ink/75">Set-up takes about five minutes. Your council reads your website while you watch.</p>
+              <Link href="/signup" className="group relative mt-8 inline-flex h-13 items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-semibold text-paper">Set up your council <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></Link>
+            </div>
+          </Rise>
         </section>
       </main>
 
-      <footer className="relative border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-mist sm:flex-row sm:items-center">
-          <Logo size={24} hindi />
-          <p className="sm:ml-auto">Made in Indore, India.</p>
-          <p>© 2026 Sabhaa</p>
+      <footer className="overflow-hidden border-t border-ink">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-6 text-sm text-soft">
+          <span>© 2026 Sabhaa</span><span>Made in Indore, India</span>
+          <span className="ml-auto flex gap-6"><Link href="/login" className="hover:text-ink">Log in</Link><Link href="/signup" className="hover:text-ink">Sign up</Link></span>
         </div>
+        <p aria-hidden className="-mb-[0.22em] text-center font-display text-[24vw] leading-none tracking-tighter text-ink/[0.07] select-none">sabhaa</p>
       </footer>
     </div>
   );
